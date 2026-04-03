@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantity Measurement</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Background -->
+    <div class="noise"></div>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <div class="nav-logo">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 3h18v4H3zM3 10h12v4H3zM3 17h7v4H3z"/>
+                </svg>
+            </div>
+            <span class="nav-title">Quantity <strong>Measurement</strong></span>
+        </div>
+        <div class="nav-right">
+            <span id="user-greeting" class="nav-user hidden"></span>
+            <button type="button" id="btn-show-login" class="btn-nav-ghost">Sign In</button>
+            <button type="button" id="btn-show-register" class="btn-nav-solid">Register</button>
+            <button type="button" id="btn-logout" class="btn-nav-ghost hidden">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                Sign Out
+            </button>
+        </div>
+    </nav>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="modal-backdrop hidden">
+        <div class="modal">
+            <div class="modal-top">
+                <div>
+                    <p class="modal-tag">QUANTITY MEASUREMENT</p>
+                    <h2 id="auth-title">Welcome Back</h2>
+                </div>
+                <button type="button" id="btn-close-auth" class="modal-close">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="field">
+                    <label>Username</label>
+                    <input type="text" id="username" placeholder="Enter username" autocomplete="username">
+                </div>
+                <div class="field">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="Enter password" autocomplete="current-password">
+                </div>
+                <button type="button" id="auth-submit" class="btn-auth-submit">Continue</button>
+                <p id="auth-message" class="auth-error"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Layout -->
+    <main class="main-layout">
+
+        <!-- LEFT: Calculator Panel -->
+        <section class="panel calc-panel">
+            <div class="panel-header">
+                <div class="panel-title-row">
+                    <h1 class="panel-title">Calculator</h1>
+                    <span id="mode-badge" class="badge-guest">Guest</span>
+                </div>
+                <p class="panel-sub">Select a category, operation, enter values and calculate</p>
+            </div>
+
+            <div class="calc-body">
+
+                <!-- Row 1: Category + Operation -->
+                <div class="field-row">
+                    <div class="field">
+                        <label>Category</label>
+                        <div class="select-wrap">
+                            <span class="select-prefix" id="cat-icon">📏</span>
+                            <select id="category">
+                                <option value="length">Length</option>
+                                <option value="weight">Weight</option>
+                                <option value="volume">Volume</option>
+                                <option value="temperature">Temperature</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Operation</label>
+                        <div class="select-wrap">
+                            <span class="select-prefix op-tag" id="op-tag">CVT</span>
+                            <select id="operation">
+                                <option value="convert">Convert</option>
+                                <option value="add">Add</option>
+                                <option value="subtract">Subtract</option>
+                                <option value="divide">Divide</option>
+                                <option value="compare">Compare</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 2: Value 1 -->
+                <div class="field">
+                    <label>First Value</label>
+                    <div class="value-row">
+                        <input type="number" id="value1" placeholder="0.00" step="any" class="value-input">
+                        <select id="unit1" class="unit-select"></select>
+                    </div>
+                </div>
+
+                <!-- Row 3: Value 2 (hidden for convert) -->
+                <div class="field" id="value2-group">
+                    <label>Second Value</label>
+                    <div class="value-row">
+                        <input type="number" id="value2" placeholder="0.00" step="any" class="value-input">
+                        <select id="unit2" class="unit-select"></select>
+                    </div>
+                </div>
+
+                <!-- Row 4: Target Unit -->
+                <div class="field">
+                    <label>Result Unit</label>
+                    <select id="target-unit" class="full-select"></select>
+                </div>
+
+                <!-- Calculate Button -->
+                <button type="button" id="btn-calculate" class="btn-calculate">
+                    <span id="btn-text">Calculate</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/>
+                    </svg>
+                </button>
+
+            </div>
+        </section>
+
+        <!-- RIGHT: Result Panel (always visible) -->
+        <aside class="panel result-panel">
+
+            <div class="result-panel-header">
+                <span class="result-tag">RESULT</span>
+                <span class="result-op-chip" id="result-chip">—</span>
+            </div>
+
+            <!-- Big number display -->
+            <div class="result-display" id="result-display">
+                <div class="result-idle">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 8v4M12 16h.01"/>
+                    </svg>
+                    <p>No result yet</p>
+                    <span>Run a calculation to see the result here</span>
+                </div>
+            </div>
+
+            <!-- Operation breakdown (shown after first calc) -->
+            <div class="result-breakdown hidden" id="result-breakdown">
+                <div class="breakdown-row">
+                    <span class="breakdown-label">Input</span>
+                    <span class="breakdown-value" id="bd-input">—</span>
+                </div>
+                <div class="breakdown-row" id="bd-val2-row">
+                    <span class="breakdown-label">Second</span>
+                    <span class="breakdown-value" id="bd-val2">—</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="breakdown-label">Operation</span>
+                    <span class="breakdown-value" id="bd-op">—</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="breakdown-label">Category</span>
+                    <span class="breakdown-value" id="bd-cat">—</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="breakdown-label">Result Unit</span>
+                    <span class="breakdown-value" id="bd-unit">—</span>
+                </div>
+            </div>
+
+            <div class="result-timestamp hidden" id="result-timestamp">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                </svg>
+                <span id="result-time">—</span>
+            </div>
+
+        </aside>
+
+    </main>
+
+    <!-- History Section (full width below) -->
+    <section class="history-section">
+        <div class="history-header">
+            <div>
+                <h2 class="history-title">Activity History</h2>
+                <p class="history-sub">All your past calculations</p>
+            </div>
+            <button type="button" id="btn-refresh-history" class="btn-refresh hidden">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="23 4 23 10 17 10"/>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                </svg>
+                Refresh
+            </button>
+        </div>
+
+        <div class="history-card">
+            <!-- Lock overlay for guests -->
+            <div id="history-overlay" class="lock-overlay">
+                <div class="lock-box">
+                    <div class="lock-icon-wrap">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <rect x="3" y="11" width="18" height="11" rx="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                    </div>
+                    <h3>History Locked</h3>
+                    <p>Sign in to save and view your calculation history</p>
+                    <button type="button" id="btn-unlock-history" class="btn-unlock">Sign In to Unlock</button>
+                </div>
+            </div>
+
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Operation</th>
+                        <th>Input Details</th>
+                        <th>Result</th>
+                        <th>Date &amp; Time</th>
+                    </tr>
+                </thead>
+                <tbody id="history-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <div id="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
